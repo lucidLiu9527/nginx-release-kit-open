@@ -9,7 +9,7 @@
     "@nginx-release-kit/db": "workspace:*",
     "@nginx-release-kit/nginx": "workspace:*",
     "@nginx-release-kit/platform": "workspace:*",
-    "diff": "^8.0.0",
+    "diff": "^9.0.0",
     "proper-lockfile": "^4.1.2"
   }
 }
