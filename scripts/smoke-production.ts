@@ -77,14 +77,15 @@ try {
     errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto(base);
-  await page.getByRole("heading", { name: "连接本机 Worker" }).waitFor();
+  await page
+    .getByRole("heading", { name: "连接本机部署服务" })
+    .waitFor();
   const auth = JSON.parse(
     await fs.readFile(path.join(runtime, "credentials.json"), "utf8"),
   );
   await page.getByLabel("本机配对码").fill(auth.pairingCode);
-  await page.getByRole("button", { name: "连接工作台" }).click();
-  await page.getByRole("button", { name: "项目工作台", exact: false }).click();
-  await page.getByRole("heading", { name: "开始你的第一次可靠发布" }).waitFor();
+  await page.getByRole("button", { name: "用配对码连接" }).click();
+  await page.getByRole("heading", { name: "还没有选择目录" }).waitFor();
   await page.waitForLoadState("networkidle");
   const cssFont = await page
     .locator("body")

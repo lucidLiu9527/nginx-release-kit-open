@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { readFile, mkdir, writeFile, readdir, unlink } from "node:fs/promises";
 import path from "node:path";
 import net from "node:net";
@@ -9,6 +9,13 @@ import {
   type Job,
   type Plan,
 } from "@nginx-release-kit/contracts";
+async function closeRunModal(page: Page, timeout = 90000) {
+  const modal = page.locator("dialog.wiz-modal[open]");
+  const close = modal.getByRole("button", { name: "关闭", exact: true });
+  await expect(close).toBeEnabled({ timeout });
+  await close.click();
+  await expect(modal).toHaveCount(0);
+}
 test.afterAll(async () => {
   const root = process.env.NGRK_E2E_RUNTIME_ROOT;
   if (!root) return;
@@ -85,12 +92,12 @@ test("浏览器接入、构建、真实预览、配置审查和发布", async ({
   ).toBeVisible();
   await page.getByLabel("本机配对码").fill(credentials.pairingCode);
   await page.getByRole("button", { name: "用配对码连接" }).click();
-  await page.getByRole("button", { name: "项目工作台", exact: false }).click();
   await expect(
-    page.getByRole("heading", { name: "开始你的第一次可靠发布" }),
+    page.getByRole("heading", { name: "还没有选择目录" }),
   ).toBeVisible();
+  await page.getByRole("button", { name: "Nginx 实例", exact: false }).click();
   await page
-    .getByRole("button", { name: "登记 Nginx 实例", exact: true })
+    .getByRole("button", { name: "登记实例", exact: true })
     .click();
   const port = await new Promise<number>((resolve) => {
     const s = net.createServer();
@@ -102,16 +109,22 @@ test("浏览器接入、构建、真实预览、配置审查和发布", async ({
   await page.getByLabel("监听端口").fill(String(port));
   await page.getByRole("button", { name: "校验并登记实例" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page
-    .locator(".heading-actions")
-    .getByRole("button", { name: "接入项目", exact: true })
-    .click();
-  await page.getByLabel("项目名称", { exact: true }).fill("React 验证项目");
-  await page.getByLabel("项目 ID", { exact: true }).fill("react-e2e");
+  await page.locator(".sidebar .directory-add").click();
+  await expect(
+    page.getByRole("heading", { name: "接入业务项目" }),
+  ).toBeVisible();
   await page
     .getByLabel("项目根目录", { exact: true })
     .fill(path.resolve("examples/react-vite"));
+  await page.getByRole("button", { name: "识别", exact: true }).click();
+  await expect(page.locator(".detected-chip")).toBeVisible();
+  await page.getByLabel("项目名称", { exact: true }).fill("React 验证项目");
+  await page.getByLabel("项目 ID", { exact: true }).fill("react-e2e");
   await page.getByLabel("挂载路径", { exact: true }).fill("/react/");
+  await page
+    .locator(".project-connect-form select")
+    .first()
+    .selectOption({ index: 1 });
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "接入项目", exact: true })
@@ -119,18 +132,23 @@ test("浏览器接入、构建、真实预览、配置审查和发布", async ({
   await expect(
     page.getByRole("heading", { name: "React 验证项目" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "构建新版本", exact: true }).click();
+  await page
+    .getByRole("button", { name: "开始构建第一个版本", exact: true })
+    .click();
+  await closeRunModal(page);
   await expect(page.locator(".soft-toast")).toContainText("任务完成", {
-    timeout: 60000,
+    timeout: 10000,
   });
-  await page.getByRole("tab", { name: "任务日志" }).click();
+  await page.getByRole("tab", { name: "任务记录" }).click();
   await expect(
     page
       .getByRole("log")
       .getByText("产物已就绪，可以预览或生成发布计划", { exact: false }),
   ).toBeVisible({ timeout: 60000 });
+  await page.getByRole("tab", { name: "接入项目" }).click();
   await page.getByRole("tab", { name: "发布概览" }).click();
-  await page.getByRole("button", { name: "打开预览", exact: true }).click();
+  await page.getByRole("button", { name: "预览新版本", exact: true }).click();
+  await closeRunModal(page);
   await expect(page.getByText("预览已启动：", { exact: false })).toBeVisible({
     timeout: 30000,
   });
@@ -158,7 +176,11 @@ test("浏览器接入、构建、真实预览、配置审查和发布", async ({
     preview.getByRole("heading", { name: "React 应用已就绪" }),
   ).toBeVisible();
   await preview.close();
-  await page.getByRole("button", { name: "审查发布", exact: true }).click();
+  await page.getByRole("button", { name: "生成发布计划", exact: true }).click();
+  await closeRunModal(page);
+  await expect(
+    page.getByRole("heading", { name: "确认发布", exact: true }),
+  ).toBeVisible();
   await expect(page.locator(".flow-canvas .react-flow__node")).toHaveCount(5);
   await page.getByLabel("推演访问路径").fill("/react/orders/42");
   await page.getByRole("button", { name: "查看映射", exact: true }).click();
@@ -169,6 +191,7 @@ test("浏览器接入、构建、真实预览、配置审查和发布", async ({
     ),
     page.getByLabel("生成计划时，允许启动已停止的目标实例").check(),
   ]);
+  await closeRunModal(page);
   await expect(
     page.getByText("此计划已授权在实例停止时启动它。"),
   ).toBeVisible();
@@ -178,10 +201,11 @@ test("浏览器接入、构建、真实预览、配置审查和发布", async ({
   });
   await page.getByLabel("我已核对版本、访问路径和配置变更").check();
   await page.getByRole("button", { name: "确认发布", exact: true }).click();
+  await closeRunModal(page);
   await expect(page.locator(".soft-toast")).toContainText("任务完成", {
-    timeout: 45000,
+    timeout: 10000,
   });
-  await page.getByRole("tab", { name: "任务日志" }).click();
+  await page.getByRole("tab", { name: "任务记录" }).click();
   await expect(
     page
       .getByRole("log")
@@ -189,14 +213,18 @@ test("浏览器接入、构建、真实预览、配置审查和发布", async ({
   ).toBeVisible({ timeout: 45000 });
   const publishedJob = await page.locator(".jobs-detail-head code").textContent();
   await page.reload();
-  await page.getByRole("button", { name: "项目工作台", exact: false }).click();
-  await page.getByRole("tab", { name: "任务日志" }).click();
+  await page
+    .locator(".project-shortcut")
+    .filter({ hasText: "React 验证项目" })
+    .click();
+  await page.getByRole("tab", { name: "任务记录" }).click();
   await page.getByLabel("选择任务").selectOption(publishedJob!);
   await expect(
     page
       .getByRole("log")
       .getByText("发布完成，访问证据已记录", { exact: false }),
   ).toHaveCount(1);
+  await page.getByRole("tab", { name: "接入项目" }).click();
   await page.getByRole("tab", { name: "发布概览" }).click();
   await expect(page.locator(".site-url")).toBeVisible();
   const live = await context.newPage();

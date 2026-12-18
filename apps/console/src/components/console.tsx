@@ -636,6 +636,9 @@ export default function Console() {
         if (!disposed) setEvents([]);
       });
     const source = new EventSource(`/api/worker/v1/jobs/${jobId}/events`);
+    // The job may finish before the event stream connects; refresh on open so
+    // fast jobs still update their state instead of waiting for the next poll.
+    source.onopen = () => void refresh();
     source.onmessage = (event) => {
       const entry = JSON.parse(event.data) as TaskEvent;
       setEvents((current) =>
@@ -655,7 +658,11 @@ export default function Console() {
   }, [jobId, refresh]);
   useEffect(() => {
     if (!jobId || !snapshot) return;
-    if (!snapshot.jobs.some((item) => item.id === jobId)) setJobId("");
+    if (snapshot.jobs.some((item) => item.id === jobId)) return;
+    // A freshly submitted job is added to the snapshot by the next refresh;
+    // only clear the selection when a known job was removed.
+    if (trackedJobs.current.has(jobId)) return;
+    setJobId("");
   }, [snapshot, jobId]);
   const project = snapshot?.projects.find((p) => p.id === projectId);
   const instance = snapshot?.instances.find(
@@ -690,12 +697,11 @@ export default function Console() {
   );
   useEffect(() => {
     if (lockBusy && !lockBusyWas.current) {
-      lockStartedJob.current = jobId;
       setLockLabel(lockKey);
       setRunLock(true);
     }
     lockBusyWas.current = lockBusy;
-  }, [lockBusy, jobId, lockKey]);
+  }, [lockBusy, lockKey]);
   useEffect(() => {
     const dialog = runLockRef.current;
     if (!dialog) return;
@@ -715,6 +721,10 @@ export default function Console() {
     }
   }
   async function action(key: string, fn: () => Promise<void>) {
+    // Capture the currently selected job before starting so the run-lock modal
+    // attaches to the job this action creates, even if state updates batch.
+    if (/^(build|deploy|preview|plan|recover|cleanup|doctor|service-)/.test(key))
+      lockStartedJob.current = jobId;
     setBusy(key);
     setError("");
     setNotice("");

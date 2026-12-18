@@ -50,6 +50,13 @@ const freshFetch = (url: string, init: RequestInit = {}) => {
   headers.set("Connection", "close");
   return fetch(url, { ...init, headers });
 };
+// Resolve 8.3 short paths (for example C:\Users\RUNNER~1 on GitHub Windows
+// runners) before passing them to Nginx, which cannot open configs under them.
+async function integrationRoot() {
+  return fs.realpath(
+    await fs.mkdtemp(path.join(os.tmpdir(), "ngrk-integration-")),
+  );
+}
 async function port() {
   return new Promise<number>((resolve) => {
     const s = net.createServer();
@@ -60,7 +67,7 @@ async function port() {
   });
 }
 async function setup(hooks?: ConstructorParameters<typeof Engine>[1]) {
-  const root = await fs.mkdtemp(path.join(os.tmpdir(), "ngrk-integration-"));
+  const root = await integrationRoot();
   roots.push(root);
   const engine = new Engine(path.join(root, "runtime"), hooks);
   engines.push(engine);
@@ -853,7 +860,7 @@ describe.skipIf(!binary)("真实 Nginx 发布事务", () => {
 
 describe("Worker 边界", () => {
   it("日志分页与 Last-Event-ID 重连补齐历史并继续接收实时事件", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "ngrk-integration-"));
+    const root = await integrationRoot();
     roots.push(root);
     const engine = new Engine(path.join(root, "runtime"));
     engines.push(engine);
@@ -915,7 +922,7 @@ describe("Worker 边界", () => {
     }
   });
   it("拒绝未认证、非法 Host 和路径冲突，并保留幂等语义", async () => {
-    const root = await fs.mkdtemp(path.join(os.tmpdir(), "ngrk-integration-"));
+    const root = await integrationRoot();
     roots.push(root);
     const engine = new Engine(path.join(root, "runtime"));
     engines.push(engine);
