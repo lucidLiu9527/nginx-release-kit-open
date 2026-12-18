@@ -1,0 +1,62 @@
+name: 问题报告
+description: 报告可复现的 Bug 或异常行为
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。提交前请先搜索已有 Issue，并移除日志中的敏感信息（本机路径、局域网 IP、配对凭据等）。
+        安全漏洞请使用私密漏洞报告，不要公开提交。
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 问题描述
+      description: 实际发生了什么？你期望的结果是什么？
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 启动管理台 ...
+        2. 选择项目目录 ...
+        3. 点击「构建并上线」...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: 项目版本
+      description: 仓库提交号或版本号（package.json 中的 version）
+      placeholder: 0.1.0
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: 运行环境
+      options:
+        - Windows
+        - Linux
+        - WSL2
+        - Docker
+    validations:
+      required: true
+  - type: input
+    id: runtime
+    attributes:
+      label: 版本信息
+      description: Node、pnpm、Nginx 及浏览器版本
+      placeholder: Node 24.22.1 / pnpm 10.28.0 / Nginx 1.28.0 / Edge 140
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 错误信息与日志
+      description: 粘贴终端、任务记录或浏览器控制台中的相关错误。请先脱敏。
+      render: text
+    validations:
+      required: false

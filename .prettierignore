@@ -1,0 +1,9 @@
+node_modules
+.next
+dist
+.runtime
+.cache
+.pnpm-store
+.tools
+test-results
+playwright-report

@@ -1,0 +1,25 @@
+{
+  "name": "@nginx-release-kit/console",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1 --port 3210",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1 --port 3210",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@nginx-release-kit/contracts": "workspace:*",
+    "@xyflow/react": "^12.0.0",
+    "lucide-react": "^0.577.0",
+    "next": "^16.5.1",
+    "qrcode-generator": "^2.0.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.9.3"
+  }
+}

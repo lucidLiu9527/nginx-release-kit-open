@@ -1,0 +1,54 @@
+name: Verify release kit
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 10.28.0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.1
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare Windows test Nginx
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path .tools -Force | Out-Null
+          Invoke-WebRequest https://nginx.org/download/nginx-1.31.8.zip -OutFile .tools/nginx.zip
+          if ((Get-FileHash .tools/nginx.zip -Algorithm SHA256).Hash -ne 'FBB1501009BE34655CC238D460714CF20391B639013F4C73859813D7938783FD') { throw 'Nginx archive checksum mismatch' }
+          Expand-Archive .tools/nginx.zip .tools
+      - name: Prepare Linux test Nginx
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nginx
+      - name: Browser installation
+        if: runner.os == 'Linux'
+        run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm verify
+        env:
+          NGRK_REQUIRE_NGINX: "1"
+          NGRK_RUNTIME_ROOT: ${{ runner.temp }}/ngrk-runtime
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: verification-${{ runner.os }}
+          path: |
+            playwright-report/
+            test-results/
+            docs/verification/
+            docs/screenshots/

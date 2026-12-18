@@ -1,0 +1,15 @@
+services:
+  nginx-release-kit:
+    build: .
+    image: nginx-release-kit:latest
+    container_name: nginx-release-kit
+    restart: unless-stopped
+    ports:
+      - "3210:3210"
+      - "8080-8090:8080-8090"
+    volumes:
+      - ./runtime:/data/runtime
+      - ./sites:/var/www
+    environment:
+      NGINX_RELEASE_KIT_DOCKER: "1"
+      NGRK_PUBLIC_HOST: localhost

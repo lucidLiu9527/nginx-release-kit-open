@@ -1,0 +1,16 @@
+{
+  "name": "@ngrk-example/vue",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build --base=/vue/",
+    "build:root": "vite build --base=/"
+  },
+  "dependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "vite": "^8.0.0"
+  }
+}

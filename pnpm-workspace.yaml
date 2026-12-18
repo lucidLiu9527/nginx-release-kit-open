@@ -1,0 +1,8 @@
+packages:
+  - apps/*
+  - packages/*
+  - examples/*
+onlyBuiltDependencies:
+  - better-sqlite3
+  - esbuild
+  - sharp

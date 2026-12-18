@@ -1,0 +1,13 @@
+{
+  "name": "@nginx-release-kit/worker",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "fastify": "^5.0.0",
+    "zod": "^4.0.0",
+    "@nginx-release-kit/contracts": "workspace:*",
+    "@nginx-release-kit/core": "workspace:*",
+    "@nginx-release-kit/nginx": "workspace:*"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "@nginx-release-kit/nginx",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@nginx-release-kit/contracts": "workspace:*",
+    "@nginx-release-kit/platform": "workspace:*"
+  }
+}

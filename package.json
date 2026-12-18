@@ -1,0 +1,78 @@
+{
+  "name": "nginx-release-kit-workspace",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "Build, preview, publish, configure and roll back Vue / React static sites on Nginx, with a local web console and CLI.",
+  "license": "Apache-2.0",
+  "author": "lucidLiu9527",
+  "homepage": "https://github.com/lucidLiu9527/nginx-release-kit-open#readme",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lucidLiu9527/nginx-release-kit-open.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lucidLiu9527/nginx-release-kit-open/issues"
+  },
+  "keywords": [
+    "nginx",
+    "vue",
+    "react",
+    "vite",
+    "static-site",
+    "deploy",
+    "release",
+    "lan"
+  ],
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=24.0.0 <25"
+  },
+  "scripts": {
+    "dev": "tsx scripts/dev.ts",
+    "worker": "tsx apps/worker/src/index.ts",
+    "console": "pnpm --filter @nginx-release-kit/console dev",
+    "ngrk": "tsx packages/cli/src/index.ts",
+    "build:packages": "tsup --config tsup.config.ts",
+    "build": "pnpm build:packages && pnpm --filter @nginx-release-kit/console build && tsx scripts/prepare-runtime.ts",
+    "typecheck": "tsc --noEmit && pnpm --filter @nginx-release-kit/console typecheck",
+    "test": "vitest run",
+    "test:integration": "vitest run tests/integration",
+    "test:e2e": "playwright test",
+    "verify": "tsx scripts/verify.ts",
+    "demo": "tsx scripts/demo.ts",
+    "quick": "tsx scripts/quick.ts",
+    "package:plugins": "pnpm build:packages && tsx scripts/pack-plugins.ts",
+    "verify:cli": "tsx scripts/smoke-cli.ts",
+    "start": "node scripts/start.mjs",
+    "docker:build": "docker compose build",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down"
+  },
+  "dependencies": {
+    "@nginx-release-kit/contracts": "workspace:*",
+    "@nginx-release-kit/core": "workspace:*",
+    "@nginx-release-kit/db": "workspace:*",
+    "@nginx-release-kit/nginx": "workspace:*",
+    "@nginx-release-kit/platform": "workspace:*",
+    "better-sqlite3": "^12.0.0",
+    "commander": "^14.0.0",
+    "diff": "^8.0.0",
+    "drizzle-orm": "^0.45.0",
+    "fastify": "^5.0.0",
+    "proper-lockfile": "^4.1.2",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.0",
+    "@types/better-sqlite3": "^7.6.0",
+    "@types/diff": "^7.0.0",
+    "@types/node": "^24.0.0",
+    "@types/proper-lockfile": "^4.1.4",
+    "prettier": "^3.9.10",
+    "tsup": "^8.5.0",
+    "tsx": "^4.20.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.0"
+  }
+}

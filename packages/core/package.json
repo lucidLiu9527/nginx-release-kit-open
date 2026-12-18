@@ -1,0 +1,15 @@
+{
+  "name": "@nginx-release-kit/core",
+  "version": "0.1.0",
+  "type": "module",
+  "private": true,
+  "exports": "./src/index.ts",
+  "dependencies": {
+    "@nginx-release-kit/contracts": "workspace:*",
+    "@nginx-release-kit/db": "workspace:*",
+    "@nginx-release-kit/nginx": "workspace:*",
+    "@nginx-release-kit/platform": "workspace:*",
+    "diff": "^8.0.0",
+    "proper-lockfile": "^4.1.2"
+  }
+}
