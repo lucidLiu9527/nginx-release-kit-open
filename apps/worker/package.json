@@ -4,7 +4,7 @@
   "type": "module",
   "private": true,
   "dependencies": {
-    "fastify": "^5.0.0",
+    "fastify": "^5.12.9",
     "zod": "^4.0.0",
     "@nginx-release-kit/contracts": "workspace:*",
     "@nginx-release-kit/core": "workspace:*",
